@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.pyc
+# Third-party data is fetched locally and never committed (see DATA-LICENSE.md)
+data/raw/
