@@ -77,3 +77,27 @@ def test_shfe_html_takes_this_weeks_total_not_bonded(tmp_path):
     p = tmp_path / "20261127.html"
     p.write_text(html, encoding="utf-8")
     assert D._shfe_html(p) == {"cu": (35477.0, 2044.0)}
+
+
+def test_parse_lme_totals_reads_blocks_by_metal(tmp_path):
+    # synthetic file in the layout of the LME "Metals Totals Report" sheet; no LME data
+    import openpyxl
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Metals Totals Report"
+    header = ["Country/Region", "Location", "Opening Stock", "Delivered In", "Delivered Out",
+              "Closing Stock", "Open Tonnage", "Cancelled Tonnage"]
+    for metal, rows in (("Cobalt", [("Belgium", "Antwerp", 5, 5, 0)]),
+                        ("Copper", [("USA", "New Orleans", 100, 90, 10), ("Taiwan", "Kaohsiung", 20, 5, 15)])):
+        ws.append([None, metal]); ws.append([]); ws.append(header)
+        for c, loc, st, op, ca in rows:
+            ws.append([c, loc, st, 0, 0, st, op, ca])
+        ws.append(["Total", None, 0, 0, 0, 0, 0, 0])
+    p = tmp_path / "Metals Reports_20261202.xls"
+    wb.save(p)
+    df = D.parse_lme_totals(p)
+    cu = df[df.metal == "Copper"]
+    assert cu["location"].tolist() == ["New Orleans", "Kaohsiung"]
+    assert cu[["stock", "open", "cancelled"]].sum().tolist() == [120.0, 95.0, 25.0]
+    assert (df["date"] == pd.Timestamp("2026-12-02")).all()

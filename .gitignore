@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 # Third-party data is fetched locally and never committed (see DATA-LICENSE.md)
 data/raw/
+# LME website reports: personal use only under LME website terms 3.1, never committed
+output/private/

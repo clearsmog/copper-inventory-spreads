@@ -163,7 +163,8 @@ The weekly monitor (`output/monitor.html`) carries these figures with charts.
 - **One-day squeezes** (a dominant warrant holder) sit in the monthly means as outliers.
   Monthly averaging softens them; it does not remove them.
 - **Westmetall is a copy of LME data**, not the LME's official feed. Its prices are the
-  LME official settlement and 3-month prices, not the closing prices on lme.com.
+  LME official settlement and 3-month prices, not the closing prices on lme.com. Its stock
+  column is dated one business day after the LME's stock date; monthly means barely move.
 - **Import ratio.** SHFE closes before the LME official price is set, and the 13% VAT is
   assumed, not taken from an official schedule. Duty, freight and financing are left out.
 

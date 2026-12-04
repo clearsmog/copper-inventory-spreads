@@ -122,3 +122,27 @@ def cftc_copper() -> pd.DataFrame:
     return df.sort_index()
 
 
+
+
+def parse_lme_totals(path: pathlib.Path) -> pd.DataFrame:
+    """One LME stock breakdown file ("Metals Totals Report" sheet): closing stock, open
+    and cancelled tonnage by location, one row per metal and location.
+
+    The file comes from lme.com behind a free login. The LME's website terms allow
+    personal use only and bar automated download and redistribution, so the files are
+    downloaded by hand and nothing derived from them is committed (output/private/)."""
+    raw = pd.read_excel(path, sheet_name="Metals Totals Report", header=None, engine="calamine")
+    rows, metal = [], None
+    for _, r in raw.iterrows():
+        c0, c1 = r[0], r[1]
+        if pd.isna(c0) and isinstance(c1, str):
+            metal = c1.strip()
+        elif isinstance(c0, str) and isinstance(c1, str) and c0 != "Country/Region" and metal:
+            rows.append((metal, c0.strip(), c1.strip(), float(r[5]), float(r[6]), float(r[7])))
+    df = pd.DataFrame(rows, columns=["metal", "country", "location", "stock", "open", "cancelled"])
+    df["date"] = pd.Timestamp(re.search(r"(\d{8})", path.name).group(1))
+    return df
+
+
+def lme_breakdown() -> pd.DataFrame:
+    return pd.concat([parse_lme_totals(p) for p in sorted((RAW / "lme").glob("*.xls"))], ignore_index=True)
