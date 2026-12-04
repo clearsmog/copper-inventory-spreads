@@ -3,8 +3,8 @@
 How tight is copper? This repository measures it the way a metals desk reads it: the
 LME cash-3M spread against visible exchange stocks. It fits the storage curve for LME
 copper and aluminium over 2008–2026, tests it out of sample, sizes how far stocks would
-have to fall to flip the copper market into backwardation, and ends with a weekly stocks-
-and-spreads monitor.
+have to fall to flip the copper market into backwardation, and ends with a weekly
+stocks-and-spreads monitor.
 
 The method is the one in my wheat model ([food-commodity-risk](https://github.com/clearsmog/food-commodity-risk)):
 stocks-to-use against price, in and out of sample against a historical-mean benchmark.
